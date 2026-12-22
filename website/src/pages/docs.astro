@@ -1,0 +1,155 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { releaseApk, releaseUrl, releaseVersion } from "../data/release";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
+const repo = "https://github.com/JuggyBob/MLForge";
+---
+<BaseLayout
+  title="Docs — ML Forge"
+  description="The essentials: installing and updating ML Forge, the math-to-ML curriculum, the NumPy lab and Python editor, practice and spaced review, visual labs, the optional AI tutor, appearance and languages, local storage and backup, building from source, privacy, and troubleshooting."
+  current="docs"
+>
+  <div class="wrap docs-layout">
+    <nav class="docs-nav" aria-label="Documentation sections">
+      <a href="#install">Install &amp; update</a>
+      <a href="#learning">Learning</a>
+      <a href="#numpy">NumPy lab</a>
+      <a href="#practice">Practice &amp; review</a>
+      <a href="#labs-ai">Visual labs &amp; AI</a>
+      <a href="#appearance">Appearance &amp; language</a>
+      <a href="#storage">Storage &amp; backup</a>
+      <a href="#build">Build from source</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+    </nav>
+
+    <article class="docs-body">
+      <section id="install">
+        <h2>Install &amp; update</h2>
+        <p>Download the APK from <a href={releaseUrl} target="_blank" rel="noopener">GitHub Releases</a> and open it. Android may ask you to allow your file manager to install apps — that is the only prompt.</p>
+        <ul>
+          <li><strong>Checking for updates:</strong> open <strong>Settings → About</strong> and use the update checker. It is <strong>off by default</strong> to honor the offline-first design; turn on <strong>Check on startup</strong> if you want automatic checks.</li>
+          <li><strong>How it decides:</strong> the checker uses the unauthenticated GitHub REST API with ETag / HTTP 304 caching, so it does not re-download unchanged release data.</li>
+          <li><strong>No release published yet?</strong> A repository with no releases (404 or an empty list) is handled cleanly as “No releases published yet” rather than an error.</li>
+          <li><strong>When an update exists:</strong> the APK is downloaded over HTTPS only (with a 250 MB guard), its SHA-256 checksum is verified from the asset digest or a companion <code>.sha256</code> file, the package name is checked for compatibility, and Android's system package installer takes over through a FileProvider.</li>
+        </ul>
+        <p><a class="btn btn-primary btn-sm" href={releaseApk}>{releaseVersion ? `Download ${releaseVersion} APK` : "Download APK"}</a></p>
+      </section>
+
+      <section id="learning">
+        <h2>Learning</h2>
+        <p>The curriculum takes you from the math foundations all the way to modern AI engineering, in bite-sized structured lessons.</p>
+        <ul>
+          <li><strong>The path:</strong> linear algebra, calculus, probability and statistics, optimization, classical ML, neural networks, transformers, and modern AI engineering.</li>
+          <li><strong>Native LaTeX:</strong> Compose renders matrices, fractions, summations, integrals, subscripts, superscripts and Greek symbols in lessons, derivations and quizzes — no internet needed.</li>
+          <li><strong>Prerequisite map:</strong> every topic is connected visually, so you can see what to study next and what to brush up on first.</li>
+          <li><strong>Glossary:</strong> look up confusing terms quickly while you read.</li>
+          <li><strong>Flashcards &amp; review:</strong> SM-2-style spaced repetition feeds a single unified daily review queue.</li>
+        </ul>
+        <div class="mock-card docs-mock" aria-hidden="true">
+          <div class="mock-body">
+            <div class="mock-title">The curriculum, end to end</div>
+            <div class="mock-row"><span class="mock-pill">Foundations</span><span class="mock-pill">Linear algebra</span><span class="mock-pill">Calculus</span></div>
+            <div class="mock-row"><span class="mock-pill">Probability &amp; statistics</span><span class="mock-pill">Optimization</span></div>
+            <div class="mock-row"><span class="mock-pill">Classical ML</span><span class="mock-pill">Neural networks</span></div>
+            <div class="mock-row"><span class="mock-pill">Transformers</span><span class="mock-pill">Modern AI</span><span class="mock-price">100% offline</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="numpy">
+        <h2>NumPy lab</h2>
+        <ul>
+          <li><strong>66 hands-on exercises:</strong> write, run and test real code on your phone against the bundled <code>NumPyRuntime</code>.</li>
+          <li><strong>NumPy Bug-Hunt challenges:</strong> the code runs, but a silent shape or broadcasting mistake is hiding in it. Finding it is the exercise.</li>
+          <li><strong>The editor:</strong> syntax highlighting tuned for Light, Dark, AMOLED and Material You themes, line numbers, active and error line highlights, horizontal scrolling, auto-indent, and a Tab/dedent/snippet bar.</li>
+          <li><strong>Problem | Code | Output:</strong> the problem statement, your code and the structured test results (including shapes) live in clean tabs.</li>
+        </ul>
+      </section>
+
+      <section id="practice">
+        <h2>Practice &amp; review</h2>
+        <ul>
+          <li><strong>Tensor shape drills:</strong> quick broadcasting, matmul, transpose and reshape reps with instant feedback.</li>
+          <li><strong>Derivation builder:</strong> build proofs one move at a time instead of reading a wall of algebra.</li>
+          <li><strong>Feynman mode:</strong> explain an idea back in plain English and see where the explanation breaks down.</li>
+          <li><strong>Misconception checks:</strong> targeted questions for the classic traps students miss on exams.</li>
+          <li><strong>Diagnostic missions:</strong> realistic ML debugging case studies modeled after real-world model failures.</li>
+          <li><strong>Daily review:</strong> SM-2 flashcards plus every due item in one queue, so a single session covers all your subjects.</li>
+        </ul>
+      </section>
+
+      <section id="labs-ai">
+        <h2>Visual labs &amp; the AI tutor</h2>
+        <h3>Visual labs</h3>
+        <ul>
+          <li>The live computational graph / autograd lab: tweak parameters and watch the graph respond.</li>
+          <li>Math visualisations and interactive ML algorithm labs, all on-device.</li>
+        </ul>
+        <h3>Optional AI tutor</h3>
+        <ul>
+          <li><strong>Context-aware:</strong> it explains the exact lesson you're reading, breaks down failing NumPy tests, and gives feedback on your Feynman explanations.</li>
+          <li><strong>Custom study material:</strong> generate extra lessons, practice questions and flashcard decks tailored to what you're studying.</li>
+          <li><strong>Bring your own key:</strong> connect a provider API key or a local/custom OpenAI-compatible server under <strong>Settings → AI Providers</strong>.</li>
+          <li><strong>Completely optional:</strong> every core lesson, lab, drill, quiz and review works 100% offline with no API key.</li>
+        </ul>
+      </section>
+
+      <section id="appearance">
+        <h2>Appearance &amp; language</h2>
+        <ul>
+          <li><strong>8 full languages:</strong> English, Italian, Spanish, French, German, Russian, Simplified Chinese and Japanese.</li>
+          <li><strong>15 bundled offline fonts:</strong> Inter, DM Sans, Fira Code, IBM Plex Sans, JetBrains Mono, Lato, Manrope, Merriweather, Montserrat, Nunito Sans, Open Sans, Plus Jakarta Sans, Poppins, Roboto and Source Sans 3.</li>
+          <li><strong>Themes:</strong> Material Design 3 with Light, Dark and AMOLED themes, dynamic color (Material You), and custom wavy progress indicators.</li>
+          <li><strong>Motion:</strong> full reduced-motion support, alongside the app's own animation preferences.</li>
+        </ul>
+      </section>
+
+      <section id="storage">
+        <h2>Storage &amp; backup</h2>
+        <ul>
+          <li><strong>Local only:</strong> progress lives in Room (<code>ml_forge_offline.db</code>, 29 tables) and Preferences DataStore (<code>ml_forge_prefs</code>) on your device.</li>
+          <li><strong>Backup &amp; import:</strong> built-in local export and import, so you can move your progress between installs without an account or cloud service.</li>
+          <li><strong>No sync service:</strong> ML Forge has no account and no cloud sync; the backup file is yours to keep wherever you like.</li>
+        </ul>
+      </section>
+
+      <section id="build">
+        <h2>Build from source</h2>
+        <p>ML Forge is written in <strong>Kotlin</strong> (minSdk 24, targetSdk 37, compileSdk 37) with Jetpack Compose and Material Design 3. You need JDK 17 and an Android SDK with API 37 installed. No API keys or Firebase project are required to build or run the core app.</p>
+        <div class="codeblock"><code># Run all local JVM &amp; Robolectric unit/Compose tests
+./gradlew :app:testDebugUnitTest --console=plain
+
+# Build a debug APK
+./gradlew :app:assembleDebug --console=plain
+
+# Run Android Lint checks
+./gradlew :app:lintDebug --console=plain</code></div>
+        <p>Optional build-time secrets go in a local <code>.env</code> (copy <code>.env.example</code>); never commit <code>.env</code> or keystore files. Design decisions are documented as ADRs under <a href={repo + "/tree/main/docs/adr"} target="_blank" rel="noopener">docs/adr</a>. The project is MIT-licensed; third-party notices are in <code>THIRD_PARTY_NOTICES.md</code>.</p>
+      </section>
+
+      <section id="privacy">
+        <h2>Privacy</h2>
+        <ul>
+          <li><strong>No ads, no paywalls, no account required.</strong> ML Forge is free and does not require a sign-up.</li>
+          <li><strong>On-device storage:</strong> progress stays in Room and Preferences DataStore. A backup leaves the device only when you export it yourself.</li>
+          <li><strong>Optional AI:</strong> the tutor only contacts the provider you configure (your own API key or a local OpenAI-compatible endpoint), and only when you use it. Core content works 100% offline without a key.</li>
+          <li><strong>Update checker:</strong> when enabled, it queries <code>api.github.com/repos/JuggyBob/MLForge/releases</code>. Nothing else phones home.</li>
+        </ul>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>The updater says there are no releases?</strong> That is expected until a release is published — the checker treats 404 / an empty list as “No releases published yet”, not as an error.</li>
+          <li><strong>The AI tutor isn't available?</strong> It needs a provider key or a local OpenAI-compatible endpoint under <strong>Settings → AI Providers</strong>. Every core lesson, lab, drill, quiz and review still works offline without one.</li>
+          <li><strong>Android blocks the APK?</strong> Allow your file manager to install unknown apps in system settings, then open the APK again.</li>
+          <li><strong>Moving to a new phone?</strong> Use the built-in local backup/import from the app's storage settings.</li>
+          <li><strong>Still stuck?</strong> <a href={repo + "/issues"} target="_blank" rel="noopener">Open an issue on GitHub</a> with what you tapped and what you expected.</li>
+        </ul>
+        <p><a class="btn btn-ghost btn-sm" href={base}>Back to the ML Forge home page</a></p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
