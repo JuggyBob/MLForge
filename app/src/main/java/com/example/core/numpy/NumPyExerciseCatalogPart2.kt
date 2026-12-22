@@ -1,0 +1,325 @@
+package com.example.core.numpy
+
+import com.example.core.data.Difficulty
+
+private fun arr1b(vararg xs: Double, dtype: String = "float64") =
+    NDArray(xs, intArrayOf(xs.size), dtype)
+
+private fun arr2b(rows: Int, cols: Int, vararg xs: Double, dtype: String = "float64") =
+    NDArray(xs, intArrayOf(rows, cols), dtype)
+
+private val numPyExercisesPart2: List<NumPyExercise> = listOf(
+    // --- 5. Numerical Algorithms (7) ---
+    NumPyExercise(
+        id = "np33",
+        title = "Prefix Sum (Cumulative Sum)",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "Compute the cumulative sum of `x = np.array([2, 5, 1, 4])` into `csum`.",
+        starterCode = "import numpy as np\n\nx = np.array([2, 5, 1, 4])\ncsum = \n",
+        solutionCode = "import numpy as np\n\nx = np.array([2, 5, 1, 4])\ncsum = np.cumsum(x)",
+        testCases = listOf(NumPyTestCase("cumsum [2,7,8,12]", targetVar = "csum", expectedArray = arr1b(2.0, 7.0, 8.0, 12.0, dtype = "int64"))),
+        hints = listOf("Use `np.cumsum(x)`."),
+        explanation = "Running totals turn discrete densities into CDFs and speed up range-sum queries.",
+        numpyFunctions = listOf("np.cumsum"),
+        mathConcept = "Discrete integral / prefix sum",
+        mlConnection = "Computing explained variance curves in PCA and discrete CDFs."
+    ),
+    NumPyExercise(
+        id = "np34",
+        title = "Finite Difference Derivative",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Given `y = x**2` on `x = [0, 1, 2, 3, 4]`, approximate forward differences `dy = np.diff(y)`.",
+        starterCode = "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0, 3.0, 4.0])\ny = x ** 2\ndy = \n",
+        solutionCode = "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0, 3.0, 4.0])\ny = x ** 2\ndy = np.diff(y)",
+        testCases = listOf(NumPyTestCase("dy = [1,3,5,7]", targetVar = "dy", expectedArray = arr1b(1.0, 3.0, 5.0, 7.0))),
+        hints = listOf("`np.diff(y)` computes `y[i+1] - y[i]`."),
+        explanation = "Consecutive squares differ by consecutive odd integers: 1, 3, 5, 7.",
+        numpyFunctions = listOf("np.diff"),
+        mathConcept = "Forward finite difference",
+        mlConnection = "Numerical gradient checking to verify analytical backpropagation."
+    ),
+    NumPyExercise(
+        id = "np35",
+        title = "Moving Average Filter",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Smooth `sig = np.array([1.0, 2.0, 3.0, 6.0, 9.0])` with a width-3 uniform moving average using `np.convolve(..., mode='valid')`, saved to `ma`.",
+        starterCode = "import numpy as np\n\nsig = np.array([1.0, 2.0, 3.0, 6.0, 9.0])\nkernel = np.ones(3) / 3.0\nma = \n",
+        solutionCode = "import numpy as np\n\nsig = np.array([1.0, 2.0, 3.0, 6.0, 9.0])\nkernel = np.ones(3) / 3.0\nma = np.convolve(sig, kernel, mode='valid')",
+        testCases = listOf(NumPyTestCase("valid MA [2, 3.667, 6]", targetVar = "ma", expectedArray = arr1b(2.0, 3.66666667, 6.0))),
+        hints = listOf("Pass `sig`, `kernel`, and `mode='valid'` to `np.convolve`."),
+        explanation = "Each window averages 3 consecutive points: (1+2+3)/3=2, (2+3+6)/3≈3.67, (3+6+9)/3=6.",
+        numpyFunctions = listOf("np.convolve", "np.ones"),
+        mathConcept = "Discrete convolution",
+        mlConnection = "1D temporal convolutions and smoothing noisy training loss curves."
+    ),
+    NumPyExercise(
+        id = "np36",
+        title = "Central Difference Function",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Write `deriv(f, x, h=0.001)` returning `(f(x+h) - f(x-h)) / (2*h)`. Evaluate `d = deriv(square, 3.0)` where `square(t) = t*t`.",
+        starterCode = "import numpy as np\n\ndef square(t):\n    return t * t\n\ndef deriv(f, x, h=0.001):\n    pass\n\nd = deriv(square, 3.0)\n",
+        solutionCode = "import numpy as np\n\ndef square(t):\n    return t * t\n\ndef deriv(f, x, h=0.001):\n    return (f(x + h) - f(x - h)) / (2.0 * h)\n\nd = deriv(square, 3.0)",
+        testCases = listOf(NumPyTestCase("d ≈ 6.0", targetVar = "d", expectedScalar = 6.0, atol = 1e-3)),
+        hints = listOf("Central difference cancels first-order error terms for much better accuracy than forward difference."),
+        explanation = "The exact derivative of `t²` is `2t`; at `t=3`, `2(3) = 6`.",
+        numpyFunctions = listOf("functions"),
+        mathConcept = "Symmetric derivative approximation",
+        mlConnection = "Sanity-checking custom layer gradients."
+    ),
+    NumPyExercise(
+        id = "np37",
+        title = "Gradient Descent Steps (1D)",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Run 50 steps of gradient descent minimizing `f(w) = (w - 3)^2` starting at `w = 0.0` with `lr = 0.1`. Store final value in `w`.",
+        starterCode = "import numpy as np\n\nw = 0.0\nlr = 0.1\nfor _ in range(50):\n    # grad = 2 * (w - 3)\n    pass\n",
+        solutionCode = "import numpy as np\n\nw = 0.0\nlr = 0.1\nfor _ in range(50):\n    grad = 2.0 * (w - 3.0)\n    w = w - lr * grad",
+        testCases = listOf(NumPyTestCase("w converges to 3.0", targetVar = "w", expectedScalar = 3.0, atol = 1e-3)),
+        hints = listOf("Update rule: `w = w - lr * grad`, where `grad = 2.0 * (w - 3.0)`."),
+        explanation = "Each step shrinks the distance `(w - 3)` by a factor of `0.8`; after 50 steps `0.8^50 ≈ 1.4e-5`.",
+        numpyFunctions = listOf("range"),
+        mathConcept = "Iterative first-order optimization",
+        mlConnection = "The exact update mechanism behind training almost every neural network."
+    ),
+    NumPyExercise(
+        id = "np38",
+        title = "Top-K Indices via Argsort",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Find the indices of the 3 largest scores in `scores` in descending order, stored in `top3`.",
+        starterCode = "import numpy as np\n\nscores = np.array([0.1, 0.7, 0.3, 0.9, 0.5])\ntop3 = \n",
+        solutionCode = "import numpy as np\n\nscores = np.array([0.1, 0.7, 0.3, 0.9, 0.5])\ntop3 = np.argsort(scores)[::-1][:3]",
+        testCases = listOf(NumPyTestCase("top3 = [3, 1, 4]", targetVar = "top3", expectedArray = arr1b(3.0, 1.0, 4.0, dtype = "int64"))),
+        hints = listOf("`np.argsort(scores)` sorts ascending; reverse with `[::-1]` and take `[:3]`."),
+        explanation = "Values 0.9, 0.7, 0.5 sit at indices 3, 1, 4.",
+        numpyFunctions = listOf("np.argsort", "slicing"),
+        mathConcept = "Rank permutation",
+        mlConnection = "Top-k accuracy, beam search decoding, and k-nearest neighbor lookup."
+    ),
+    NumPyExercise(
+        id = "np39",
+        title = "Trapezoidal Integration",
+        category = NumPyCategory.ALGORITHMS,
+        difficulty = Difficulty.ADVANCED,
+        prompt = "Approximate `∫₀¹ x² dx` using `n = 100` trapezoids (exact = 1/3 ≈ 0.33333), saving to `area`.",
+        starterCode = "import numpy as np\n\nx = np.linspace(0.0, 1.0, 101)\ny = x ** 2\ndx = 1.0 / 100.0\n# Sum average heights * dx\narea = \n",
+        solutionCode = "import numpy as np\n\nx = np.linspace(0.0, 1.0, 101)\ny = x ** 2\ndx = 1.0 / 100.0\narea = np.sum(0.5 * (y[:-1] + y[1:]) * dx)",
+        testCases = listOf(NumPyTestCase("area ≈ 0.3333", targetVar = "area", expectedScalar = 1.0 / 3.0, atol = 1e-3)),
+        hints = listOf("Combine left endpoints `y[:-1]` and right endpoints `y[1:]`."),
+        explanation = "Each trapezoid has area `0.5 * (y[i] + y[i+1]) * dx`.",
+        numpyFunctions = listOf("np.linspace", "np.sum", "slicing"),
+        mathConcept = "Numerical quadrature",
+        mlConnection = "Computing AUC-ROC curves from discrete TPR/FPR points."
+    ),
+
+    // --- 6. ML Foundations (7) ---
+    NumPyExercise(
+        id = "np40",
+        title = "Sigmoid Activation",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "Implement vectorized `sigmoid(z) = 1 / (1 + exp(-z))` and evaluate `p = sigmoid(np.array([-2.0, 0.0, 2.0]))`.",
+        starterCode = "import numpy as np\n\ndef sigmoid(z):\n    pass\n\np = sigmoid(np.array([-2.0, 0.0, 2.0]))\n",
+        solutionCode = "import numpy as np\n\ndef sigmoid(z):\n    return 1.0 / (1.0 + np.exp(-z))\n\np = sigmoid(np.array([-2.0, 0.0, 2.0]))",
+        testCases = listOf(NumPyTestCase("sigmoid([-2,0,2])", targetVar = "p", expectedArray = arr1b(0.11920292, 0.5, 0.88079708))),
+        hints = listOf("Use `np.exp(-z)` inside `1.0 / (1.0 + np.exp(-z))`."),
+        explanation = "Sigmoid smoothly squashes any real logit into probability range `(0, 1)`, centered at `0 -> 0.5`.",
+        numpyFunctions = listOf("np.exp"),
+        mathConcept = "Logistic function",
+        mlConnection = "Binary classification outputs, logistic regression, and LSTM gates."
+    ),
+    NumPyExercise(
+        id = "np41",
+        title = "Numerically Stable Softmax",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Implement stable `softmax(logits)` by subtracting `np.max(logits)` before `np.exp`. Evaluate `probs = softmax(np.array([1.0, 2.0, 3.0]))`.",
+        starterCode = "import numpy as np\n\ndef softmax(z):\n    pass\n\nprobs = softmax(np.array([1.0, 2.0, 3.0]))\n",
+        solutionCode = "import numpy as np\n\ndef softmax(z):\n    shifted = z - np.max(z)\n    ex = np.exp(shifted)\n    return ex / np.sum(ex)\n\nprobs = softmax(np.array([1.0, 2.0, 3.0]))",
+        testCases = listOf(
+            NumPyTestCase("softmax([1,2,3])", targetVar = "probs", expectedArray = arr1b(0.09003057, 0.24472847, 0.66524096)),
+            NumPyTestCase("sums to 1", setupCode = "s = float(np.sum(softmax(np.array([1000.0, 1001.0, 1002.0]))))", targetVar = "s", expectedScalar = 1.0)
+        ),
+        hints = listOf("Shift logits: `shifted = z - np.max(z)` so the largest exponent is `exp(0) = 1`."),
+        explanation = "Subtracting a constant leaves softmax mathematically identical while preventing floating-point overflow.",
+        numpyFunctions = listOf("np.max", "np.exp", "np.sum"),
+        mathConcept = "Normalized exponential distribution",
+        mlConnection = "Multi-class classification heads and Transformer self-attention weights."
+    ),
+    NumPyExercise(
+        id = "np42",
+        title = "Mean Squared Error (MSE)",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "Compute `mse` between targets `y` and predictions `y_hat`.",
+        starterCode = "import numpy as np\n\ny = np.array([3.0, -0.5, 2.0, 7.0])\ny_hat = np.array([2.5, 0.0, 2.0, 8.0])\nmse = \n",
+        solutionCode = "import numpy as np\n\ny = np.array([3.0, -0.5, 2.0, 7.0])\ny_hat = np.array([2.5, 0.0, 2.0, 8.0])\nmse = np.mean((y - y_hat) ** 2)",
+        testCases = listOf(NumPyTestCase("mse == 0.375", targetVar = "mse", expectedScalar = 0.375)),
+        hints = listOf("Square the residual vector `(y - y_hat) ** 2` and average with `np.mean`."),
+        explanation = "Squared errors are `[0.25, 0.25, 0.0, 1.0]`, whose average is `1.5 / 4 = 0.375`.",
+        numpyFunctions = listOf("np.mean"),
+        mathConcept = "Squared L2 error",
+        mlConnection = "Standard regression loss function penalizing large deviations heavily."
+    ),
+    NumPyExercise(
+        id = "np43",
+        title = "Binary Cross-Entropy Loss",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Compute binary cross-entropy `bce` given labels `y` and predicted probabilities `p` (clip `p` to `[1e-9, 1-1e-9]` for safety).",
+        starterCode = "import numpy as np\n\ny = np.array([1.0, 0.0, 1.0, 0.0])\np = np.array([0.9, 0.1, 0.8, 0.2])\nbce = \n",
+        solutionCode = "import numpy as np\n\ny = np.array([1.0, 0.0, 1.0, 0.0])\np = np.array([0.9, 0.1, 0.8, 0.2])\np_safe = np.clip(p, 1e-9, 1.0 - 1e-9)\nbce = -np.mean(y * np.log(p_safe) + (1.0 - y) * np.log(1.0 - p_safe))",
+        testCases = listOf(NumPyTestCase("bce ≈ 0.16425", targetVar = "bce", expectedScalar = 0.16425203, atol = 1e-4)),
+        hints = listOf("Formula: `-mean(y*log(p) + (1-y)*log(1-p))`."),
+        explanation = "High-confidence right predictions give small loss; wrong confident predictions blow up logarithmically.",
+        numpyFunctions = listOf("np.clip", "np.log", "np.mean"),
+        mathConcept = "Negative log-likelihood / Bernoulli entropy",
+        mlConnection = "Training objective for binary classifiers and logistic regression."
+    ),
+    NumPyExercise(
+        id = "np44",
+        title = "Linear Layer Forward Pass",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Compute a dense layer forward pass with ReLU: `out = max(0, X @ W + b)`.",
+        starterCode = "import numpy as np\n\nX = np.array([[1.0, -2.0], [3.0, 1.0]])\nW = np.array([[2.0, -1.0], [1.0, 3.0]])\nb = np.array([0.5, -0.5])\nout = \n",
+        solutionCode = "import numpy as np\n\nX = np.array([[1.0, -2.0], [3.0, 1.0]])\nW = np.array([[2.0, -1.0], [1.0, 3.0]])\nb = np.array([0.5, -0.5])\nout = np.maximum(0.0, X @ W + b)",
+        testCases = listOf(NumPyTestCase("dense ReLU output", targetVar = "out", expectedArray = arr2b(2, 2, 0.5, 0.0, 7.5, 0.0))),
+        hints = listOf("First compute `X @ W + b`, then apply `np.maximum(0.0, ...)`."),
+        explanation = "Combines affine transformation `(X @ W + b)` with non-linear activation `ReLU`.",
+        numpyFunctions = listOf("@", "np.maximum", "broadcasting"),
+        mathConcept = "Affine map + piecewise nonlinearity",
+        mlConnection = "Fundamental building block of every MLP and Transformer FFN."
+    ),
+    NumPyExercise(
+        id = "np45",
+        title = "Classification Accuracy & Precision",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "From binary arrays `y_true` and `y_pred`, compute `acc` (accuracy) and `prec` (precision = TP / (TP + FP)).",
+        starterCode = "import numpy as np\n\ny_true = np.array([1, 0, 1, 1, 0, 1])\ny_pred = np.array([1, 1, 1, 0, 0, 1])\nacc = \nprec = \n",
+        solutionCode = "import numpy as np\n\ny_true = np.array([1, 0, 1, 1, 0, 1])\ny_pred = np.array([1, 1, 1, 0, 0, 1])\nacc = np.mean(y_true == y_pred)\ntp = np.sum((y_true == 1) & (y_pred == 1))\nfp = np.sum((y_true == 0) & (y_pred == 1))\nprec = tp / (tp + fp)",
+        testCases = listOf(
+            NumPyTestCase("acc == 4/6", targetVar = "acc", expectedScalar = 4.0 / 6.0, atol = 1e-4),
+            NumPyTestCase("prec == 0.75", targetVar = "prec", expectedScalar = 0.75, atol = 1e-4)
+        ),
+        hints = listOf("Use `&` to combine boolean arrays `(y_true == 1) & (y_pred == 1)`."),
+        explanation = "TP=3, FP=1, FN=1, TN=1 -> accuracy = 4/6 ≈ 0.667, precision = 3/4 = 0.75.",
+        numpyFunctions = listOf("np.mean", "np.sum", "boolean &"),
+        mathConcept = "Confusion matrix ratios",
+        mlConnection = "Evaluating imbalanced classifiers where accuracy alone misleads."
+    ),
+    NumPyExercise(
+        id = "np46",
+        title = "One-Hot Encoding Matrix",
+        category = NumPyCategory.ML_FOUNDATIONS,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Convert integer labels `y = np.array([0, 2, 1, 2])` with 3 classes into a `(4, 3)` one-hot matrix `oh`.",
+        starterCode = "import numpy as np\n\ny = np.array([0, 2, 1, 2])\nnum_classes = 3\noh = np.eye(num_classes)[y]\n",
+        solutionCode = "import numpy as np\n\ny = np.array([0, 2, 1, 2])\nnum_classes = 3\noh = np.eye(num_classes)[y]",
+        testCases = listOf(NumPyTestCase("4x3 one-hot", targetVar = "oh", expectedArray = arr2b(4, 3, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0))),
+        hints = listOf("Index rows of `np.eye(num_classes)` using the integer array `y`."),
+        explanation = "Fancy indexing row `y[i]` of the identity matrix builds one-hot vectors in one expression.",
+        numpyFunctions = listOf("np.eye", "fancy indexing"),
+        mathConcept = "Standard basis vectors",
+        mlConnection = "Encoding categorical targets for softmax cross-entropy loss."
+    ),
+
+    // --- 7. Integrated & Debugging Challenges (6) ---
+    NumPyExercise(
+        id = "np47",
+        title = "Fix the Matmul vs * Bug",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "The buggy code below multiplies elementwise instead of computing the matrix product. Fix it so `Y` is `X @ W`.",
+        starterCode = "import numpy as np\n\nX = np.array([[1.0, 2.0], [3.0, 4.0]])\nW = np.array([[2.0, 0.0], [1.0, 3.0]])\n# BUG: wrong operator!\nY = X * W\n",
+        solutionCode = "import numpy as np\n\nX = np.array([[1.0, 2.0], [3.0, 4.0]])\nW = np.array([[2.0, 0.0], [1.0, 3.0]])\nY = X @ W",
+        testCases = listOf(NumPyTestCase("correct matmul", targetVar = "Y", expectedArray = arr2b(2, 2, 4.0, 6.0, 10.0, 12.0))),
+        hints = listOf("Replace `*` (Hadamard product) with `@` (matrix product)."),
+        explanation = "In NumPy, `*` is ALWAYS elementwise; `@` or `np.matmul` performs linear algebraic multiplication.",
+        numpyFunctions = listOf("@"),
+        mathConcept = "Hadamard vs matrix product",
+        mlConnection = "One of the most common silent bugs in custom neural layers."
+    ),
+    NumPyExercise(
+        id = "np48",
+        title = "Fix the Axis Bug in Row Sum",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.BEGINNER,
+        prompt = "Normalize each row of probability matrix `P` so every row sums to `1.0`. The code below accidentally divides by column sums!",
+        starterCode = "import numpy as np\n\nP = np.array([[2.0, 2.0], [1.0, 3.0]])\n# BUG: wrong axis!\nrow_sums = np.sum(P, axis=0, keepdims=True)\nP_norm = P / row_sums\n",
+        solutionCode = "import numpy as np\n\nP = np.array([[2.0, 2.0], [1.0, 3.0]])\nrow_sums = np.sum(P, axis=1, keepdims=True)\nP_norm = P / row_sums",
+        testCases = listOf(NumPyTestCase("rows sum to 1", targetVar = "P_norm", expectedArray = arr2b(2, 2, 0.5, 0.5, 0.25, 0.75))),
+        hints = listOf("Change `axis=0` to `axis=1` while keeping `keepdims=True`."),
+        explanation = "`axis=1, keepdims=True` produces shape `(2, 1)`, broadcasting cleanly across each row.",
+        numpyFunctions = listOf("np.sum", "keepdims"),
+        mathConcept = "Row-stochastic matrices",
+        mlConnection = "Attention weight rows and transition matrices in Markov chains."
+    ),
+    NumPyExercise(
+        id = "np49",
+        title = "OLS Linear Regression (Normal Eq)",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.ADVANCED,
+        prompt = "Fit linear model `y = w0 + w1 * x` using the normal equation `w = (XᵀX)⁻¹ Xᵀy` on points `(0,1), (1,3), (2,5)`. Save weights in `w`.",
+        starterCode = "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0])\ny = np.array([1.0, 3.0, 5.0])\nX = np.hstack([np.ones((3, 1)), x.reshape(3, 1)])\nw = \n",
+        solutionCode = "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0])\ny = np.array([1.0, 3.0, 5.0])\nX = np.hstack([np.ones((3, 1)), x.reshape(3, 1)])\nw = np.linalg.solve(X.T @ X, X.T @ y)",
+        testCases = listOf(NumPyTestCase("w = [1, 2]", targetVar = "w", expectedArray = arr1b(1.0, 2.0))),
+        hints = listOf("Solve `(X.T @ X) w = X.T @ y` using `np.linalg.solve`."),
+        explanation = "Intercept `w0 = 1` and slope `w1 = 2` recover the exact line `y = 1 + 2x`.",
+        numpyFunctions = listOf("np.linalg.solve", ".T", "@"),
+        mathConcept = "Orthogonal projection / least squares",
+        mlConnection = "Exact analytical solution to Ordinary Least Squares regression."
+    ),
+    NumPyExercise(
+        id = "np50",
+        title = "R² Coefficient of Determination",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Compute `r2 = 1 - SS_res / SS_tot` for targets `y` and predictions `y_hat`.",
+        starterCode = "import numpy as np\n\ny = np.array([1.0, 2.0, 3.0, 4.0])\ny_hat = np.array([1.1, 1.9, 3.1, 3.9])\nss_res = \nss_tot = \nr2 = \n",
+        solutionCode = "import numpy as np\n\ny = np.array([1.0, 2.0, 3.0, 4.0])\ny_hat = np.array([1.1, 1.9, 3.1, 3.9])\nss_res = np.sum((y - y_hat) ** 2)\nss_tot = np.sum((y - np.mean(y)) ** 2)\nr2 = 1.0 - ss_res / ss_tot",
+        testCases = listOf(NumPyTestCase("r2 == 0.992", targetVar = "r2", expectedScalar = 0.992, atol = 1e-4)),
+        hints = listOf("`ss_res = np.sum((y - y_hat) ** 2)` and `ss_tot = np.sum((y - np.mean(y)) ** 2)`."),
+        explanation = "R² measures the fraction of target variance explained by the model (`1.0` = perfect fit).",
+        numpyFunctions = listOf("np.sum", "np.mean"),
+        mathConcept = "Explained variance ratio",
+        mlConnection = "Standard headline metric for regression model evaluation."
+    ),
+    NumPyExercise(
+        id = "np51",
+        title = "Scaled Dot-Product Attention Scores",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.ADVANCED,
+        prompt = "Compute scaled attention logits `scores = (Q @ K.T) / sqrt(d_k)` where `d_k = Q.shape[1]`.",
+        starterCode = "import numpy as np\n\nQ = np.array([[1.0, 0.0, 1.0, 0.0], [0.0, 2.0, 0.0, 2.0]])\nK = np.array([[1.0, 0.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0]])\nd_k = Q.shape[1]\nscores = \n",
+        solutionCode = "import numpy as np\n\nQ = np.array([[1.0, 0.0, 1.0, 0.0], [0.0, 2.0, 0.0, 2.0]])\nK = np.array([[1.0, 0.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0]])\nd_k = Q.shape[1]\nscores = (Q @ K.T) / np.sqrt(d_k)",
+        testCases = listOf(NumPyTestCase("scaled scores", targetVar = "scores", expectedArray = arr2b(2, 2, 1.0, 0.0, 0.0, 2.0))),
+        hints = listOf("Divide `Q @ K.T` by `np.sqrt(d_k)`."),
+        explanation = "Scaling by `1/sqrt(d_k)` keeps dot-product variance near 1 so softmax does not saturate.",
+        numpyFunctions = listOf("@", ".T", "np.sqrt"),
+        mathConcept = "Variance-stabilized inner products",
+        mlConnection = "Core equation inside every Transformer self-attention head."
+    ),
+    NumPyExercise(
+        id = "np52",
+        title = "L2 Regularized Cost (Ridge)",
+        category = NumPyCategory.CHALLENGES,
+        difficulty = Difficulty.INTERMEDIATE,
+        prompt = "Compute Ridge loss `J = MSE(y, X @ w) + lam * sum(w**2)` with `lam = 0.5`.",
+        starterCode = "import numpy as np\n\nX = np.array([[1.0, 2.0], [3.0, 1.0]])\ny = np.array([5.0, 5.0])\nw = np.array([1.0, 2.0])\nlam = 0.5\nJ = \n",
+        solutionCode = "import numpy as np\n\nX = np.array([[1.0, 2.0], [3.0, 1.0]])\ny = np.array([5.0, 5.0])\nw = np.array([1.0, 2.0])\nlam = 0.5\nmse = np.mean((y - X @ w) ** 2)\nJ = mse + lam * np.sum(w ** 2)",
+        testCases = listOf(NumPyTestCase("Ridge cost == 2.5", targetVar = "J", expectedScalar = 2.5)),
+        hints = listOf("`X @ w = [5, 5]`, so `mse = 0.0`. Add `0.5 * (1 + 4)`."),
+        explanation = "Zero data loss plus penalty `0.5 * 5 = 2.5` discourages overly large weights.",
+        numpyFunctions = listOf("@", "np.mean", "np.sum"),
+        mathConcept = "Tikhonov / L2 regularization",
+        mlConnection = "Preventing overfitting (weight decay) in linear models and neural networks."
+    )
+)
+
+val allNumPyExercises: List<NumPyExercise> = numPyExercisesPart1 + numPyExercisesPart2 + numPyBugHunts

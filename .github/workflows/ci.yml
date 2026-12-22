@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-lint:
+    name: Build, Test, Lint & License Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@387ac29b308b003ca37ba93a6cab5eb57c8f5f93 # v4.0.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Audit runtime dependency licenses (reject GPL/AGPL)
+        run: |
+          set -euo pipefail
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain > build-runtime-deps.txt
+          python3 - <<'PY'
+          import os, re, glob, xml.etree.ElementTree as ET, sys
+
+          # Inspect resolved releaseRuntimeClasspath coordinates
+          with open("build-runtime-deps.txt", "r", encoding="utf-8", errors="ignore") as f:
+              text = f.read()
+
+          coords = set(re.findall(r"([a-zA-Z0-9_.\-]+:[a-zA-Z0-9_.\-]+:[0-9][^\s()]*)", text))
+          print(f"Found {len(coords)} dependency coordinate entries on releaseRuntimeClasspath.")
+
+          cache_roots = [
+              os.path.expanduser("~/.gradle/caches/modules-2/files-2.1"),
+          ]
+          disallowed = re.compile(r"\b(AGPL|GPL-?[23]|GNU\s+(?:Affero\s+)?General\s+Public\s+License)\b", re.IGNORECASE)
+          allowed_exception = re.compile(r"classpath\s+exception|LGPL", re.IGNORECASE)
+
+          violations = []
+          checked_poms = 0
+          for coord in sorted(coords):
+              parts = coord.split(":")
+              if len(parts) < 3:
+                  continue
+              group, artifact, version = parts[0], parts[1], parts[2].split("->")[-1].strip()
+              for root in cache_roots:
+                  pattern = os.path.join(root, group, artifact, version, "*", f"{artifact}-{version}.pom")
+                  for pom_path in glob.glob(pattern):
+                      checked_poms += 1
+                      try:
+                          tree = ET.parse(pom_path)
+                          for elem in tree.iter():
+                              tag = elem.tag.split("}")[-1].lower()
+                              if tag == "name" and elem.text:
+                                  parent_text = elem.text.strip()
+                                  if disallowed.search(parent_text) and not allowed_exception.search(parent_text):
+                                      violations.append((coord, parent_text))
+                      except Exception:
+                          pass
+
+          print(f"Checked {checked_poms} cached POM files for copyleft licenses.")
+          if violations:
+              print("Disallowed GPL/AGPL licenses detected:", file=sys.stderr)
+              for coord, lic in violations:
+                  print(f"  - {coord}: {lic}", file=sys.stderr)
+              sys.exit(1)
+          print("License audit passed: no GPL/AGPL runtime dependencies found.")
+          PY
+
+      - name: Run unit and Robolectric tests
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Run Android Lint
+        run: ./gradlew :app:lintDebug --console=plain
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: ci-reports
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml

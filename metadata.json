@@ -1,0 +1,6 @@
+{
+  "name": "ML Forge",
+  "description": "Complete offline machine learning and mathematics learning laboratory with interactive visualizations, from-scratch algorithms, datasets, and bilingual English/Italian curriculum.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,41 @@
+name: Feature Request
+description: Suggest a new lesson topic, NumPy exercise, lab improvement, or UX enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make ML Forge better? For open-ended brainstorming, consider starting in [GitHub Discussions](https://github.com/JuggyBob/MLForge/discussions) first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Learning Problem or Motivation
+      description: What learning goal or workflow would this improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working in ML Forge.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: offline
+    attributes:
+      label: Offline Compatibility
+      options:
+        - Should work 100% offline
+        - Optional network / BYO AI feature
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)

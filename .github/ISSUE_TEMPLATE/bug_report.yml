@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report a bug, crash, visual issue, or incorrect math/NumPy result in ML Forge.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please do **not** include API keys, passwords, or private backup files in your report.
+
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      description: Found in Settings → About (e.g., 3.2.0 (32)).
+      placeholder: "3.2.0 (32)"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android Version
+      description: Device model, Android API/version, and theme (Light/Dark/AMOLED).
+      placeholder: "Pixel 8, Android 15, Dark theme"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - NumPy Lab & Python Editor
+        - Tensor Shape Drills
+        - Curriculum & LaTeX Rendering
+        - Interactive Labs (Autograd / Math / ML)
+        - Daily Review Queue / Flashcards / Glossary
+        - Feynman Mode / Derivations / Missions
+        - AI Tutor / Content Generation
+        - Settings / About Updater / Support
+        - Localization / Typography / Theme
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or Redacted Logs (optional)
+      description: Attach screenshots or paste stack traces with any secrets removed.

@@ -1,0 +1,44 @@
+# Android & Gradle
+*.iml
+.gradle/
+.kotlin/
+build/
+/build
+app/build/
+app/release/
+.build-outputs/
+/captures
+.externalNativeBuild/
+.cxx/
+
+# Local IDE & OS files
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+Thumbs.db
+
+# Local configuration & secrets (NEVER commit)
+/local.properties
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+debug.keystore
+*.p12
+*.pem
+
+# Build artifacts & preview caches
+*.apk
+*.aab
+*.idsig
+.android-preview/
+
+# AndroidForge state & run artifacts (local-only)
+.androidforge/
+.artifacts/

@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="20dp"
+    android:viewportWidth="28"
+    android:viewportHeight="20">
+    <!-- Blue base -->
+    <path
+        android:fillColor="#012169"
+        android:pathData="M0,0h28v20h-28z" />
+    <!-- White diagonal cross -->
+    <path
+        android:pathData="M0,0L28,20M28,0L0,20"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFF" />
+    <!-- Red diagonal cross -->
+    <path
+        android:pathData="M0,0L28,20M28,0L0,20"
+        android:strokeWidth="2"
+        android:strokeColor="#C8102E" />
+    <!-- White main cross -->
+    <path
+        android:pathData="M14,0v20M0,10h28"
+        android:strokeWidth="6.4"
+        android:strokeColor="#FFFFFF" />
+    <!-- Red main cross -->
+    <path
+        android:pathData="M14,0v20M0,10h28"
+        android:strokeWidth="3.6"
+        android:strokeColor="#C8102E" />
+</vector>
