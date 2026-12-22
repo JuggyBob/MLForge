@@ -104,6 +104,11 @@ jobs:
           mkdir -p release-out
           cp app/build/outputs/apk/release/app-release.apk "release-out/MLForge-v${{ steps.version.outputs.version_name }}.apk"
 
+      - name: Decode throwaway debug keystore
+        run: |
+          set -euo pipefail
+          echo "$(cat debug.keystore.base64)" | base64 -d > debug.keystore
+
       - name: Build unsigned dry-run debug APK (no signing secrets)
         if: steps.signing.outputs.configured != 'true' && github.event_name == 'workflow_dispatch'
         run: |
