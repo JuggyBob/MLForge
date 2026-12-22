@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-ML Forge is prepared for its initial public release (`v3.2.0` development line). Security fixes will target the latest published release on `main`.
+ML Forge is published as `v1.0.0`. Security fixes target the latest published release on `main`.
 
 | Version | Supported |
 |---|---|
