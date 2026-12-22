@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -31,10 +33,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import com.example.core.ai.AIProviderType
 import com.example.core.ai.InMemoryApiKeyVault
 import com.example.core.data.DailyReviewEngine
+import com.example.core.data.allModules
 import com.example.core.localization.AppLanguage
 import com.example.core.persistence.ThemeMode
 import com.example.core.persistence.UserPreferences
@@ -47,12 +51,16 @@ import com.example.ui.components.GlassNavItem
 import com.example.ui.components.LiquidGlassFloatingNavBar
 import com.example.ui.components.LocalExpressiveMotion
 import com.example.ui.components.LocalReducedMotion
+import com.example.ui.screens.CurriculumMapScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LabsHubScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PracticeHubScreen
+import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.SettingsRoute
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.MLForgeTheme
+import com.example.ui.theme.normalizeHexColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -424,5 +432,145 @@ class OverhaulPolishComposeTest {
             composeRule.onAllNodesWithTag("nav_home").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(composeRule.onAllNodesWithTag("nav_home").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun curriculumMapStageHeadersDoNotOverlapLaneZeroLessonNodes() {
+        val state = AppUiState(prefs = UserPreferences(reducedMotion = true))
+        composeRule.setContent {
+            MLForgeTheme {
+                CurriculumMapScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenLesson = {},
+                    onOpenLab = {},
+                    onLanguageClick = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        val stage1NodeId = allModules.first().lessons.first().id
+        val header1Bounds = composeRule.onNodeWithTag("map_stage_header_1").fetchSemanticsNode().boundsInRoot
+        val node1Bounds = composeRule.onNodeWithTag("map_node_$stage1NodeId").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Expected Stage 1 header bottom (${header1Bounds.bottom}) to be above first node top (${node1Bounds.top})",
+            header1Bounds.bottom <= node1Bounds.top
+        )
+
+        val stage2NodeId = allModules[1].lessons.first().id
+        val header2Bounds = composeRule.onNodeWithTag("map_stage_header_2").fetchSemanticsNode().boundsInRoot
+        val node2Bounds = composeRule.onNodeWithTag("map_node_$stage2NodeId").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Expected Stage 2 header bottom (${header2Bounds.bottom}) to be above lane-0 node top (${node2Bounds.top})",
+            header2Bounds.bottom <= node2Bounds.top
+        )
+    }
+
+    @Test
+    fun practiceMetricsAndScreenCardsHaveComfortableNonSquishedDimensions() {
+        val state = AppUiState(prefs = UserPreferences(reducedMotion = true))
+        composeRule.setContent {
+            MLForgeTheme {
+                PracticeHubScreen(
+                    state = state,
+                    initialLessonId = null,
+                    onRecordExercise = { _, _, _, _, _, _, _ -> },
+                    onToggleExerciseBookmark = {},
+                    onFlashcardKnown = { _, _ -> },
+                    onExperimentCompleted = { _, _ -> },
+                    onOpenLab = {},
+                    onAskTutor = {},
+                    onOpenAIStudio = {},
+                    onOpenFlashcards = {},
+                    onOpenNumPyLab = {},
+                    onOpenGlossary = {},
+                    onOpenDailyReview = {},
+                    onOpenDerivations = {},
+                    onOpenBugHunts = {},
+                    onOpenShapeDrills = {},
+                    onOpenFeynman = {},
+                    onOpenMissions = {},
+                    onLanguageClick = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        val solvedBounds = composeRule.onNodeWithTag("practice_metric_solved").fetchSemanticsNode().boundsInRoot
+        val numpyBounds = composeRule.onNodeWithTag("practice_metric_numpy").fetchSemanticsNode().boundsInRoot
+        val mistakesBounds = composeRule.onNodeWithTag("practice_metric_mistakes").fetchSemanticsNode().boundsInRoot
+
+        assertTrue("Solved metric chip height (${solvedBounds.height}) must not be squished", solvedBounds.height >= 70f)
+        assertTrue("NumPy metric chip height (${numpyBounds.height}) must not be squished", numpyBounds.height >= 70f)
+        assertTrue("Mistakes metric chip height (${mistakesBounds.height}) must not be squished", mistakesBounds.height >= 70f)
+        assertTrue("Solved metric chip width (${solvedBounds.width}) should be proportional", solvedBounds.width >= 80f)
+    }
+
+    @Test
+    fun appearanceSettingsAndColorWheelSupportRawHexadecimalInput() {
+        assertEquals("#F59E0B", normalizeHexColor("f59e0b"))
+        assertEquals("#00FF88", normalizeHexColor("#0f8"))
+        assertEquals(null, normalizeHexColor("#12G45Z"))
+
+        var latestAccent = "#10B981"
+        composeRule.setContent {
+            var prefs by remember {
+                mutableStateOf(
+                    UserPreferences(
+                        accentHex = latestAccent,
+                        reducedMotion = true
+                    )
+                )
+            }
+            MLForgeTheme(accentHex = prefs.accentHex, reducedMotion = true) {
+                SettingsScreen(
+                    state = AppUiState(prefs = prefs),
+                    onBack = {},
+                    onThemeMode = {},
+                    onAccentHex = {
+                        latestAccent = it
+                        prefs = prefs.copy(accentHex = it)
+                    },
+                    onFontChoice = {},
+                    onFontScale = {},
+                    onReducedMotion = {},
+                    onLanguage = {},
+                    onShowDerivations = {},
+                    onEnableHints = {},
+                    onDefaultDifficulty = {},
+                    onExplanationDepth = {},
+                    onFeedbackStyle = {},
+                    onAutoScrollNext = {},
+                    onExportJson = { "{}" },
+                    onExportNotes = { "" },
+                    onImportJson = { Result.success(true) },
+                    onResetProgress = {},
+                    onClearBookmarks = {},
+                    onClearNotes = {},
+                    onClearProjects = {},
+                    onResetSettings = {},
+                    onLanguageClick = {},
+                    initialRoute = SettingsRoute.APPEARANCE
+                )
+            }
+        }
+
+        // Inline raw hex entry (without '#' prefix, lowercase)
+        composeRule.onNodeWithTag("appearance_hex_input").performScrollTo().performTextReplacement("f59e0b")
+        composeRule.onNodeWithTag("appearance_apply_hex_btn").performScrollTo().assertIsEnabled().performClick()
+        composeRule.waitForIdle()
+        assertEquals("#F59E0B", latestAccent)
+
+        // Invalid hex disables Apply button
+        composeRule.onNodeWithTag("appearance_hex_input").performScrollTo().performTextReplacement("ZZZZ")
+        composeRule.onNodeWithTag("appearance_apply_hex_btn").performScrollTo().assertIsNotEnabled()
+
+        // Color wheel dialog also accepts 3-digit shorthand hex
+        composeRule.onNodeWithTag("open_color_wheel").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("color_wheel_hex_input").performScrollTo().performTextReplacement("#0f8")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("apply_custom_color").performScrollTo().assertIsEnabled().performClick()
+        composeRule.waitForIdle()
+        assertEquals("#00FF88", latestAccent)
     }
 }

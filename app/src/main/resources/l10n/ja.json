@@ -5564,5 +5564,7 @@
   "AI Study Tutor": "AI 学習チューター",
   "Make It Yours": "自分好みにカスタマイズ",
   "Pick your preferred theme, accent style, and language right now — everything updates live.": "テーマ、アクセントカラー、言語を今すぐ選択できます。変更はリアルタイムに反映されます。",
-  "Get Started": "はじめる"
+  "Get Started": "はじめる",
+  "Custom Hex Color": "カスタム HEX カラー",
+  "Enter 3 or 6 hex digits (e.g. #10B981)": "3桁または6桁の16進数を入力（例: #10B981）"
 }

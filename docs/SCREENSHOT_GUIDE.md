@@ -25,7 +25,7 @@ This guide describes how to capture authentic, consistent screenshots for the 12
 | `feature-09.png` | Derivation Builder | Multi-step interactive proof sequence |
 | `feature-10.png` | Feynman Mode | Explain It Back prompt with square number jump tiles |
 | `feature-11.png` | AI Tutor / Generator | Context-aware tutor drawer or custom lesson generation screen |
-| `feature-12.png` | Settings — About / Support | About updater card (version `1.0.0`) or Support creator links |
+| `feature-12.png` | Settings — About / Support | About updater card (version `1.0.1`) or Support creator links |
 
 ## Publishing Screenshots
 

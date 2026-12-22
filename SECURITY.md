@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-ML Forge is published as `v1.0.0`. Security fixes target the latest published release on `main`.
+ML Forge is published as `v1.0.1`. Security fixes target the latest published release on `main`.
 
 | Version | Supported |
 |---|---|
@@ -24,6 +24,6 @@ If private vulnerability reporting is not yet enabled on the repository, open a 
 ## Security Design Notes
 
 - **Secrets & API Keys:** Optional AI provider keys are stored encrypted using Android Keystore (`AndroidSecureKeyVault`) and are never logged, committed, or exported in backups.
-- **Release Integrity & Updates:** The built-in GitHub update checker uses HTTPS-only requests, validates SHA-256 checksums when published on the release, verifies the APK `packageName` matches `com.mlforge`, and delegates installation to Android's system package installer (`FileProvider` + `REQUEST_INSTALL_PACKAGES`). ML Forge never performs silent background installs.
+- **Release Integrity & Updates:** The built-in GitHub update checker uses HTTPS-only requests, validates SHA-256 checksums when published on the release, verifies the APK `packageName` matches `com.aistudio.mlforge.kqrxvz`, and delegates installation to Android's system package installer (`FileProvider` + `REQUEST_INSTALL_PACKAGES`). ML Forge never performs silent background installs.
 - **Release Notes Rendering:** GitHub release notes are rendered natively in Jetpack Compose without `WebView` or JavaScript execution; raw HTML tags are stripped and only `https://` links may be opened externally.
 - **Network Surface:** Core features run 100% offline. Startup update checking is **off by default** until explicitly enabled in **Settings → About**.

@@ -230,11 +230,11 @@ fun LabsHubScreen(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(filtered, key = { it.id }) { lab ->
-                ForgeCard(onClick = { onOpenLab(lab) }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                ForgeCard(onClick = { onOpenLab(lab) }, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -244,19 +244,19 @@ fun LabsHubScreen(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                         ) {
                             Box(
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(44.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     lab.icon(),
                                     contentDescription = lab.title.get(language),
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
                         Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 lab.categoryLabel(language),
                                 style = MaterialTheme.typography.labelSmall,
@@ -265,14 +265,14 @@ fun LabsHubScreen(
                             Text(
                                 lab.title.get(language),
                                 style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 lab.subtitle.get(language),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/app-icon.png" alt="ML Forge — Offline-first machine learning lab on Android" width="160" />
+<img src="docs/assets/app-icon.png" alt="ML Forge - Offline-first machine learning lab on Android" width="160" />
 
 # ML Forge
 

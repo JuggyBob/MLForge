@@ -5,6 +5,20 @@ All notable changes to **ML Forge** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+- **Restored comfortable full-width card sizing and spacing** across Home, Learn, Labs, Practice and Progress: `ForgeCard`'s inner column fills the full card width again, with generous padding, tile dimensions and vertical spacing; the Practice metrics strip is back to full side-by-side Solved / NumPy / Mistakes cards with an overall progress bar underneath; and the Adaptive Practice Session hero card was re-laid out.
+- **Curriculum Map stage headers** no longer overlap lane-0 lesson cards: hardcoded pixel offsets became density-scaled `dp` spacing with framed "Stage X" / "AI Custom" header badges and dynamically sized graph canvas bounds.
+
+### Added
+- **Raw hexadecimal accent color input**: type or paste 3-digit or 6-digit hex codes (with or without `#`, e.g. `#F59E0B`, `f59e0b`, `#0F8`) inline in Settings -> Appearance and inside the custom color wheel dialog, with live swatch preview and inline validation.
+- Updated in-app changelog covering all recent improvements and fixes.
+
+### Known issues
+- Minor UI polish remains (for example inconsistent card sizing on the Home tab); these will be resolved in a following release.
+
+
 ## [1.0.0] - 2026-12-22
 
 > First public GitHub release.

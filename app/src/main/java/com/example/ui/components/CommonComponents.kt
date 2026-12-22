@@ -56,7 +56,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -90,6 +93,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
@@ -103,6 +108,7 @@ import com.example.ui.theme.ClassColorA
 import com.example.ui.theme.ClassColorC
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SemanticSuccess
+import com.example.ui.theme.normalizeHexColor
 import com.example.ui.theme.parseHexColor
 import com.example.ui.theme.rgbToHsv
 import com.example.ui.theme.toComposeFontFamily
@@ -496,7 +502,7 @@ fun ForgeCard(
         border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp
     ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
+        Column(modifier = Modifier.fillMaxWidth().padding(contentPadding), content = content)
     }
 }
 
@@ -1014,21 +1020,39 @@ fun LabeledSlider(
 }
 
 @Composable
-fun MetricChip(label: String, value: String, modifier: Modifier = Modifier) {
+fun MetricChip(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface
+) {
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.heightIn(min = 76.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                value,
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = value,
                 fontFamily = JetBrainsMonoFontFamily,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -1367,10 +1391,21 @@ fun ColorWheelDialog(
     var hue by remember { mutableFloatStateOf(startHsv[0]) }
     var sat by remember { mutableFloatStateOf(startHsv[1].coerceAtLeast(0.45f)) }
     var value by remember { mutableFloatStateOf(startHsv[2].coerceAtLeast(0.6f)) }
-    val selectedColor = remember(hue, sat, value) {
+    val wheelColor = remember(hue, sat, value) {
         Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value)))
     }
-    val hex = selectedColor.toHexString()
+    var hexInput by remember(initialHex) {
+        mutableStateOf(normalizeHexColor(initialHex) ?: wheelColor.toHexString())
+    }
+    val parsedManualHex = normalizeHexColor(hexInput)
+    val selectedColor = parsedManualHex?.let { parseHexColor(it) } ?: wheelColor
+    val resolvedHex = parsedManualHex ?: wheelColor.toHexString()
+    val hasHexError = hexInput.isNotBlank() && parsedManualHex == null
+
+    fun syncFromWheel() {
+        val next = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))).toHexString()
+        hexInput = next
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -1380,9 +1415,11 @@ fun ColorWheelDialog(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1404,7 +1441,7 @@ fun ColorWheelDialog(
                 }
                 Box(
                     modifier = Modifier
-                        .size(216.dp)
+                        .size(172.dp)
                         .pointerInput(Unit) {
                             detectTapGestures { pos ->
                                 val cx = size.width / 2f; val cy = size.height / 2f
@@ -1414,6 +1451,7 @@ fun ColorWheelDialog(
                                 val angle = ((atan2(dy, dx) * 180.0 / PI) + 360.0) % 360.0
                                 hue = angle.toFloat()
                                 sat = (dist / maxR).coerceIn(0f, 1f)
+                                syncFromWheel()
                             }
                         }
                         .pointerInput(Unit) {
@@ -1426,6 +1464,7 @@ fun ColorWheelDialog(
                                 val angle = ((atan2(dy, dx) * 180.0 / PI) + 360.0) % 360.0
                                 hue = angle.toFloat()
                                 sat = (dist / maxR).coerceIn(0f, 1f)
+                                syncFromWheel()
                             }
                         }
                 ) {
@@ -1465,14 +1504,59 @@ fun ColorWheelDialog(
                     valueText = "${(value * 100).toInt()}%",
                     value = value,
                     range = 0.25f..1.0f,
-                    onValueChange = { value = it }
+                    onValueChange = {
+                        value = it
+                        syncFromWheel()
+                    }
                 )
 
-                Text(
-                    text = "HEX: $hex",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                OutlinedTextField(
+                    value = hexInput,
+                    onValueChange = { raw ->
+                        val filtered = raw.filter { it == '#' || it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+                            .take(7)
+                            .uppercase()
+                        hexInput = filtered
+                        normalizeHexColor(filtered)?.let { validHex ->
+                            val hsv = rgbToHsv(parseHexColor(validHex))
+                            hue = hsv[0]
+                            sat = hsv[1]
+                            value = hsv[2].coerceAtLeast(0.25f)
+                        }
+                    },
+                    label = { Text(tr(language, "Custom Hex Color", "Colore Hex Personalizzato")) },
+                    placeholder = { Text("#10B981", fontFamily = JetBrainsMonoFontFamily) },
+                    isError = hasHexError,
+                    supportingText = if (hasHexError) {
+                        { Text(tr(language, "Enter 3 or 6 hex digits (e.g. #10B981)", "Inserisci 3 o 6 cifre esadecimali (es. #10B981)")) }
+                    } else null,
+                    leadingIcon = {
+                        Box(
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .background(selectedColor)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        )
+                    },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMonoFontFamily),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (parsedManualHex != null) {
+                                onSelectHex(parsedManualHex)
+                                onDismiss()
+                            }
+                        }
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("color_wheel_hex_input")
                 )
 
                 Row(
@@ -1490,9 +1574,10 @@ fun ColorWheelDialog(
                     PrimaryForgeButton(
                         label = UiStrings.apply(language),
                         onClick = {
-                            onSelectHex(hex)
+                            onSelectHex(resolvedHex)
                             onDismiss()
                         },
+                        enabled = !hasHexError,
                         modifier = Modifier.weight(1f),
                         testTag = "apply_custom_color"
                     )

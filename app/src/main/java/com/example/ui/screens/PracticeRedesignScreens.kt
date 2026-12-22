@@ -205,51 +205,46 @@ fun PracticeHubScreen(
                 )
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     item {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("practice_metrics_row"),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        "${tr(lang, "Solved", "Risolti")} $solvedCount/${bank.size}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        "${tr(lang, "NumPy", "NumPy")} $numpyPassedCount/${allNumPyExercises.size}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        "${tr(lang, "Mistakes", "Errori")} $mistakesCount",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (mistakesCount > 0) ClassColorB else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
-                                ForgeProgressBar(
-                                    progress = totalProgress,
-                                    heightDp = 4,
-                                    modifier = Modifier.fillMaxWidth()
+                                MetricChip(
+                                    label = tr(lang, "Solved", "Risolti"),
+                                    value = "$solvedCount/${bank.size}",
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("practice_metric_solved")
+                                )
+                                MetricChip(
+                                    label = tr(lang, "NumPy", "NumPy"),
+                                    value = "$numpyPassedCount/${allNumPyExercises.size}",
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("practice_metric_numpy"),
+                                    valueColor = MaterialTheme.colorScheme.primary
+                                )
+                                MetricChip(
+                                    label = tr(lang, "Mistakes", "Errori"),
+                                    value = "$mistakesCount",
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("practice_metric_mistakes"),
+                                    valueColor = if (mistakesCount > 0) ClassColorB else MaterialTheme.colorScheme.onSurface
                                 )
                             }
+                            ForgeProgressBar(
+                                progress = totalProgress,
+                                heightDp = 6,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 
@@ -261,48 +256,48 @@ fun PracticeHubScreen(
                             else -> trFmt(lang, "Balanced {0}-problem mix tailored to your progress", "Mix bilanciato di {0} esercizi", adaptivePlan.size)
                         }
                         val reasonCounts = adaptivePlan.groupingBy { it.reason }.eachCount()
-                        ForgeCard(highlighted = true, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                        ForgeCard(highlighted = true, contentPadding = PaddingValues(16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
                                 ) {
-                                    Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                                         Icon(
                                             Icons.Default.PlayArrow,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
+                                            modifier = Modifier.size(24.dp)
                                         )
                                     }
                                 }
                                 Column(
                                     modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(
                                         tr(lang, "Adaptive Practice Session", "Sessione Adattiva"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         focusSummary,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
                             if (reasonCounts.isNotEmpty()) {
-                                Spacer(Modifier.height(2.dp))
+                                Spacer(Modifier.height(10.dp))
                                 HorizontalOptionRow(contentPadding = PaddingValues(0.dp), spacing = 6) {
                                     reasonCounts.forEach { (reason, count) ->
                                         val (lbl, chipColor) = when (reason) {
@@ -323,7 +318,7 @@ fun PracticeHubScreen(
                                             border = BorderStroke(1.dp, chipColor.copy(alpha = 0.28f))
                                         ) {
                                             Row(
-                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp),
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                                             ) {
@@ -345,7 +340,7 @@ fun PracticeHubScreen(
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(12.dp))
                             PrimaryForgeButton(
                                 label = tr(lang, "Start Adaptive Session", "Inizia Sessione Adattiva"),
                                 icon = Icons.AutoMirrored.Filled.ArrowForward,
@@ -1130,9 +1125,9 @@ private fun PracticeMenuRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 64.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1140,15 +1135,16 @@ private fun PracticeMenuRow(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
         ) {
-            Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        Spacer(Modifier.width(8.dp))
         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }
@@ -1156,14 +1152,14 @@ private fun PracticeMenuRow(
 @Composable
 private fun MiniToolTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier.heightIn(min = 72.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
+        modifier = modifier.heightIn(min = 84.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

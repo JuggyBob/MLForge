@@ -412,6 +412,16 @@ private fun DiagnosticMissionWorkspace(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
+                        AnimatedVisibility(visible = completedNow, enter = fadeIn() + expandVertically()) {
+                            Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                                Text(
+                                    tr(lang, "Mission Verified & Saved to Progress!", "Missione Verificata e Salvata nei Progressi!"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = SemanticSuccess,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
                         val canSubmit = currentFix.isValidFix && selectedRootIdx != null
                         PrimaryForgeButton(
                             label = if (currentFix.isValidFix) {
@@ -436,17 +446,6 @@ private fun DiagnosticMissionWorkspace(
                             modifier = Modifier.fillMaxWidth(),
                             testTag = "mission_complete_btn"
                         )
-
-                        AnimatedVisibility(visible = completedNow, enter = fadeIn() + expandVertically()) {
-                            Column(modifier = Modifier.padding(top = 10.dp)) {
-                                Text(
-                                    tr(lang, "Mission Verified & Saved to Progress!", "Missione Verificata e Salvata nei Progressi!"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = SemanticSuccess,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
                     }
                 }
             }

@@ -5564,5 +5564,7 @@
   "AI Study Tutor": "AI 学习导师",
   "Make It Yours": "打造你的专属体验",
   "Pick your preferred theme, accent style, and language right now — everything updates live.": "立即挑选你喜欢的主题、强调色风格和语言——所有更改都会实时生效。",
-  "Get Started": "开始学习"
+  "Get Started": "开始学习",
+  "Custom Hex Color": "自定义十六进制颜色",
+  "Enter 3 or 6 hex digits (e.g. #10B981)": "输入 3 或 6 位十六进制字符（如 #10B981）"
 }

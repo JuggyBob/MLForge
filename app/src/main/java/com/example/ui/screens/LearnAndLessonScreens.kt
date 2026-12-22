@@ -202,7 +202,7 @@ fun LearnScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().imePadding(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp + com.example.ui.components.LocalFloatingNavExtraBottom.current),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (filteredAiLessons.isNotEmpty()) {
@@ -328,9 +328,9 @@ fun LearnScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(min = 64.dp)
+                                        .heightIn(min = 70.dp)
                                         .clickable { onOpenLesson(lesson.id) }
-                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {

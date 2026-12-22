@@ -5564,5 +5564,7 @@
   "AI Study Tutor": "ИИ-репетитор",
   "Make It Yours": "Настройте под себя",
   "Pick your preferred theme, accent style, and language right now — everything updates live.": "Выберите тему, цветовой акцент и язык прямо сейчас — всё обновится мгновенно.",
-  "Get Started": "Начать"
+  "Get Started": "Начать",
+  "Custom Hex Color": "Свой HEX-цвет",
+  "Enter 3 or 6 hex digits (e.g. #10B981)": "Введите 3 или 6 HEX-символов (напр., #10B981)"
 }

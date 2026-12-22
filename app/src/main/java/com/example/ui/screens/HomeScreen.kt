@@ -183,7 +183,7 @@ fun HomeScreen(
 
                         Column(
                             modifier = Modifier
-                                .fillMaxWidth(0.70f)
+                                .fillMaxWidth(0.82f)
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -475,7 +475,8 @@ fun HomeScreen(
 private fun QuickLabTile(icon: ImageVector, label: String, onClick: () -> Unit, testTag: String? = null) {
     Surface(
         modifier = Modifier
-            .width(128.dp)
+            .width(142.dp)
+            .heightIn(min = 84.dp)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
@@ -488,7 +489,7 @@ private fun QuickLabTile(icon: ImageVector, label: String, onClick: () -> Unit, 
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

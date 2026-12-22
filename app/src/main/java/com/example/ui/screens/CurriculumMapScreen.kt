@@ -116,6 +116,7 @@ fun CurriculumMapScreen(
     val nodeHeightDp = 64.dp
     val colSpacingDp = 216.dp
     val rowSpacingDp = 82.dp
+    val stageHeaderHeightDp = 56.dp
 
     val nodeMap = remember(graph) { graph.nodes.associateBy { it.id } }
     val matchingIds = remember(graph, statusFilter, search) {
@@ -175,6 +176,12 @@ fun CurriculumMapScreen(
         val nhPx = with(density) { nodeHeightDp.toPx() }
         val colPx = with(density) { colSpacingDp.toPx() }
         val rowPx = with(density) { rowSpacingDp.toPx() }
+        val headerTopPx = with(density) { stageHeaderHeightDp.toPx() }
+        val headerPadPx = with(density) { 4.dp.roundToPx() }
+        val maxTier = remember(graph) { graph.nodes.maxOfOrNull { it.tier } ?: 0 }
+        val maxLane = remember(graph) { graph.nodes.maxOfOrNull { it.lane } ?: 0 }
+        val canvasWidthDp = maxOf(3400f, colSpacingDp.value * (maxTier + 1) + nodeWidthDp.value + 48f).dp
+        val canvasHeightDp = maxOf(1600f, stageHeaderHeightDp.value + rowSpacingDp.value * (maxLane + 1) + nodeHeightDp.value + 48f).dp
 
         Box(
             modifier = Modifier
@@ -201,14 +208,14 @@ fun CurriculumMapScreen(
                         translationY = panY
                     }
             ) {
-                Canvas(modifier = Modifier.size(3400.dp, 1600.dp)) {
+                Canvas(modifier = Modifier.size(canvasWidthDp, canvasHeightDp)) {
                     for (edge in graph.edges) {
                         val a = nodeMap[edge.fromId] ?: continue
                         val b = nodeMap[edge.toId] ?: continue
                         val ax = a.tier * colPx + nwPx
-                        val ay = a.lane * rowPx + nhPx / 2f + 32f
+                        val ay = headerTopPx + a.lane * rowPx + nhPx / 2f
                         val bx = b.tier * colPx
-                        val by = b.lane * rowPx + nhPx / 2f + 32f
+                        val by = headerTopPx + b.lane * rowPx + nhPx / 2f
                         val midX = (ax + bx) / 2f
                         val path = Path().apply {
                             moveTo(ax, ay)
@@ -225,14 +232,27 @@ fun CurriculumMapScreen(
                 }
                 stageHeaders.forEach { (tier, firstNode) ->
                     val x = (tier * colPx).roundToInt()
-                    Text(
-                        text = if (firstNode.isAiGenerated) tr(lang, "AI Custom", "IA Locale")
-                        else "${tr(lang, "Stage", "Fase")} ${firstNode.stageNumber}",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.offset { IntOffset(x + 4, 4) }
-                    )
+                    val headerTag = if (firstNode.isAiGenerated) "map_stage_header_ai" else "map_stage_header_${firstNode.stageNumber}"
+                    Surface(
+                        modifier = Modifier
+                            .offset { IntOffset(x, headerPadPx) }
+                            .width(nodeWidthDp)
+                            .testTag(headerTag),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
+                    ) {
+                        Text(
+                            text = if (firstNode.isAiGenerated) tr(lang, "AI Custom", "IA Locale")
+                            else "${tr(lang, "Stage", "Fase")} ${firstNode.stageNumber}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
                 // Node cards
@@ -245,7 +265,7 @@ fun CurriculumMapScreen(
                         MapNodeStatus.LOCKED -> MaterialTheme.colorScheme.outline to Icons.Default.Lock
                     }
                     val x = (node.tier * colPx).roundToInt()
-                    val y = (node.lane * rowPx + 32f).roundToInt()
+                    val y = (headerTopPx + node.lane * rowPx).roundToInt()
 
                     Surface(
                         modifier = Modifier

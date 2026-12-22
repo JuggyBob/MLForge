@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This document records the open-source libraries, bundled typefaces, datasets, and platform assets distributed with or compiled into **ML Forge** (`com.mlforge`).
+This document records the open-source libraries, bundled typefaces, datasets, and platform assets distributed with or compiled into **ML Forge** (`com.aistudio.mlforge.kqrxvz`).
 
 **Audit date:** 2026-12-21  
 **Audit method:** `./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain`  

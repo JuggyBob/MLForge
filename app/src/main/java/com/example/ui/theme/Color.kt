@@ -17,8 +17,27 @@ val AccentPresets: List<Pair<String, String>> = listOf(
     "Teal" to "#14B8A6"
 )
 
+fun normalizeHexColor(raw: String): String? {
+    val clean = raw.trim().removePrefix("#").uppercase()
+    if (clean.length == 6 && clean.all { it in '0'..'9' || it in 'A'..'F' }) {
+        return "#$clean"
+    }
+    if (clean.length == 3 && clean.all { it in '0'..'9' || it in 'A'..'F' }) {
+        val expanded = buildString(6) {
+            clean.forEach { ch -> append(ch); append(ch) }
+        }
+        return "#$expanded"
+    }
+    return null
+}
+
 fun parseHexColor(hex: String, fallback: Color = Color(0xFF10B981)): Color {
     return try {
+        val normalized = normalizeHexColor(hex)
+        if (normalized != null) {
+            val value = normalized.removePrefix("#").toLong(16)
+            return Color((0xFF000000L or value).toInt())
+        }
         val clean = hex.trim().removePrefix("#")
         val value = clean.toLong(16)
         when (clean.length) {

@@ -48,11 +48,11 @@ Use this staged checklist when publishing **ML Forge** to `https://github.com/Ju
   - `KEY_PASSWORD` — key password
   - *(Note: `app/build.gradle.kts` uses key alias `upload` — keep the keystore alias matching `upload`.)*
 - [ ] Capture the 12 real device screenshots using [`docs/SCREENSHOT_GUIDE.md`](SCREENSHOT_GUIDE.md), upload them to `docs/assets/screenshots/`, and uncomment the gallery in `README.md`.
-- [ ] Update `CHANGELOG.md` from `[Unreleased]` to the release date for `v1.0.0` (or the next chosen SemVer tag).
+- [ ] Update `CHANGELOG.md` from `[Unreleased]` to the release date for `v3.2.0` (or the next chosen SemVer tag).
 - [ ] Push your first annotated release tag:
   ```bash
-  git tag -a v1.0.0 -m "ML Forge v1.0.0"
-  git push origin v1.0.0
+  git tag -a v1.0.1 -m "ML Forge v1.0.1"
+  git push origin v1.0.1
   ```
 - [ ] Confirm `.github/workflows/release.yml` builds the release APK, verifies package ID/version/signing, generates `.sha256` checksums, and attaches both assets to the GitHub Release (never ship an unsigned release silently as signed).
 - [ ] Test **Settings → About → Check for updates** against the live published release to confirm end-to-end download, SHA-256 verification, and Android installer handoff.

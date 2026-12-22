@@ -18,6 +18,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.AccessibilityNew
@@ -59,6 +63,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -77,6 +82,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,6 +126,7 @@ import com.example.ui.theme.AccentPresets
 import com.example.ui.theme.ClassColorB
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SemanticSuccess
+import com.example.ui.theme.normalizeHexColor
 import com.example.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 
@@ -485,6 +493,11 @@ fun SettingsScreen(
                         }
                     }
                     item {
+                        var hexDraft by remember(state.prefs.accentHex) { mutableStateOf(state.prefs.accentHex) }
+                        val normalizedDraft = normalizeHexColor(hexDraft)
+                        val isHexError = hexDraft.isNotBlank() && normalizedDraft == null
+                        val previewColor = normalizedDraft?.let { parseHexColor(it) } ?: parseHexColor(state.prefs.accentHex)
+
                         ForgeCard {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text(UiStrings.accentColor(lang), style = MaterialTheme.typography.titleMedium)
@@ -518,6 +531,66 @@ fun SettingsScreen(
                                     onClick = { showColorWheel = true },
                                     leadingDot = parseHexColor(state.prefs.accentHex),
                                     testTag = "open_color_wheel"
+                                )
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                OutlinedTextField(
+                                    value = hexDraft,
+                                    onValueChange = { raw ->
+                                        hexDraft = raw.filter { it == '#' || it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+                                            .take(7)
+                                            .uppercase()
+                                    },
+                                    label = { Text(tr(lang, "Custom Hex Color", "Colore Hex Personalizzato")) },
+                                    placeholder = { Text("#10B981", fontFamily = JetBrainsMonoFontFamily) },
+                                    leadingIcon = {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(18.dp)
+                                                .clip(CircleShape)
+                                                .background(previewColor)
+                                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                        )
+                                    },
+                                    isError = isHexError,
+                                    supportingText = if (isHexError) {
+                                        { Text(tr(lang, "Enter 3 or 6 hex digits (e.g. #10B981)", "Inserisci 3 o 6 cifre esadecimali (es. #10B981)")) }
+                                    } else null,
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMonoFontFamily),
+                                    keyboardOptions = KeyboardOptions(
+                                        capitalization = KeyboardCapitalization.Characters,
+                                        imeAction = ImeAction.Done
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onDone = {
+                                            if (normalizedDraft != null) {
+                                                onAccentHex(normalizedDraft)
+                                                hexDraft = normalizedDraft
+                                            }
+                                        }
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("appearance_hex_input")
+                                )
+                                PrimaryForgeButton(
+                                    label = UiStrings.apply(lang),
+                                    onClick = {
+                                        if (normalizedDraft != null) {
+                                            onAccentHex(normalizedDraft)
+                                            hexDraft = normalizedDraft
+                                        }
+                                    },
+                                    enabled = normalizedDraft != null,
+                                    modifier = Modifier.padding(top = 6.dp),
+                                    testTag = "appearance_apply_hex_btn"
                                 )
                             }
                         }
