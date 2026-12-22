@@ -41,7 +41,7 @@ jobs:
         uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@107d1be7b198305f884f18db2e519213bc540939 # v3.39.7
+        uses: github/codeql-action/init@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
         with:
           languages: java-kotlin
           build-mode: manual
@@ -52,6 +52,6 @@ jobs:
           ./gradlew :app:compileDebugKotlin --console=plain
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@107d1be7b198305f884f18db2e519213bc540939 # v3.39.7
+        uses: github/codeql-action/analyze@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
         with:
           category: "/language:java-kotlin"
